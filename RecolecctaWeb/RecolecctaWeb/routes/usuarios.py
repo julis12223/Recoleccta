@@ -2,7 +2,19 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from database import get_db
 import models, schemas
-from typing import List
+from typing import List, TypedDict
+
+class UsuarioCreateDict(TypedDict):
+    nombre: str
+    correo: str
+    rol: str
+    contraseña: str
+
+class UsuarioUpdateDict(TypedDict, total=False):
+    nombre: str
+    correo: str
+    contraseña: str
+    rol: str
 
 router = APIRouter(prefix="/usuarios", tags=["Usuarios"])
 
@@ -18,7 +30,7 @@ def get_usuario(id: int, db: Session = Depends(get_db)):
     return usuario
 
 @router.post("/")
-def create_usuario(usuario: dict, db: Session = Depends(get_db)):
+def create_usuario(usuario: UsuarioCreateDict, db: Session = Depends(get_db)):
     # Verificar si el correo ya existe
     db_user = db.query(models.Usuario).filter(models.Usuario.correo == usuario.get("correo")).first()
     if db_user:
@@ -31,7 +43,7 @@ def create_usuario(usuario: dict, db: Session = Depends(get_db)):
     return nuevo_usuario
 
 @router.put("/{id}")
-def update_usuario(id: int, usuario_update: dict, db: Session = Depends(get_db)):
+def update_usuario(id: int, usuario_update: UsuarioUpdateDict, db: Session = Depends(get_db)):
     db_user = db.query(models.Usuario).filter(models.Usuario.id == id).first()
     if not db_user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
